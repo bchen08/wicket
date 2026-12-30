@@ -92,7 +92,7 @@ export async function listShopAgents(deps: FrontDeskDeps, shopSlug: string): Pro
  * "Front Desk", so discovery never depends on the database.
  */
 export async function poppyGet(getDeps: () => FrontDeskDeps, request: Request): Promise<Response> {
-  let name = "Front Desk";
+  let name = "Wicket";
   try {
     name = (await requireShop(getDeps(), DEFAULT_SHOP_SLUG)).name;
   } catch (err) {

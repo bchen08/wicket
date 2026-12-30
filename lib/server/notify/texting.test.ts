@@ -278,7 +278,7 @@ describe("what the texts say", () => {
   });
 
   it("the sign-in code, and a masked number", () => {
-    expect(ownerCodeText("042917", "Hart's Barbers")).toBe("042917 is your Front Desk code for Hart's Barbers. It works once, for 10 minutes.");
+    expect(ownerCodeText("042917", "Hart's Barbers")).toBe("042917 is your Wicket code for Hart's Barbers. It works once, for 10 minutes.");
     expect(maskPhone(TO)).toBe("•••• 0123");
   });
 });

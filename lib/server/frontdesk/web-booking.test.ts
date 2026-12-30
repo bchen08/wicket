@@ -525,7 +525,7 @@ describe("agent guidance", () => {
     const res = discoveryGet(get("/api/well-known/front-desk"));
     expect(res.status).toBe(200);
     expect((await res.json()) as FrontDeskDiscovery).toEqual({
-      name: "Front Desk",
+      name: "Wicket",
       description: expect.stringContaining("approves"),
       shop: "harts",
       mcp: `${ORIGIN}/api/mcp`,

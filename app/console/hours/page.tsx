@@ -12,7 +12,7 @@ import { SettingsShell, SaveFeedback } from "@/components/console/form-parts";
 import { HoursForm } from "@/components/console/hours-form";
 import { BlockForm, BlockRow } from "@/components/console/blocks-form";
 export const metadata: Metadata = {
-  title: "Hours — Front Desk",
+  title: "Hours — Wicket",
   description: "Set weekly working hours and time off for your staff.",
 };
 async function TimeOff({

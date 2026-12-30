@@ -104,6 +104,6 @@ export async function exchangeToken(deps: SigninDeps, form: Record<string, strin
     case "":
       return fail("invalid_request", "grant_type is required: authorization_code or refresh_token.");
     default:
-      return fail("unsupported_grant_type", "Front Desk supports grant_type authorization_code and refresh_token.");
+      return fail("unsupported_grant_type", "Wicket supports grant_type authorization_code and refresh_token.");
   }
 }

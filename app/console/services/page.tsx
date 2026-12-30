@@ -7,7 +7,7 @@ import { errorFeedback } from "@/components/console/api";
 import { SettingsShell, SaveFeedback } from "@/components/console/form-parts";
 import { ServiceForm } from "@/components/console/service-form";
 export const metadata: Metadata = {
-  title: "Services — Front Desk",
+  title: "Services — Wicket",
   description: "Manage your shop’s services, prices, and deposits.",
 };
 async function Services() {

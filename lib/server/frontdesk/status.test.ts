@@ -261,7 +261,7 @@ describe("GET /api/status", () => {
       schema: "unknown",
       missing: [],
     });
-    expect(status.problems[0]).toMatch(/^DATABASE_URL isn't set, so every Front Desk call fails: set DATABASE_URL for Preview in Vercel/);
+    expect(status.problems[0]).toMatch(/^DATABASE_URL isn't set, so every Wicket call fails: set DATABASE_URL for Preview in Vercel/);
   });
 });
 

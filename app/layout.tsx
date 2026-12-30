@@ -14,9 +14,9 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  title: "Front Desk — AI assistants can book your shop",
+  title: "Wicket — AI assistants can book your shop",
   description:
-    "Front Desk lets your customers' AI assistants book your shop. The customer approves every booking by text, and a card deposit stops no-shows.",
+    "Wicket lets your customers' AI assistants book your shop. The customer approves every booking by text, and a card deposit stops no-shows.",
 };
 
 export const viewport: Viewport = {

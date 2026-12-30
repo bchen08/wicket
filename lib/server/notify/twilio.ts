@@ -44,7 +44,7 @@ export function createTwilioSender(options: TwilioOptions): TextSender {
           headers: {
             authorization: `Basic ${auth}`,
             "content-type": "application/x-www-form-urlencoded",
-            "user-agent": "front-desk/1.0",
+            "user-agent": "wicket/1.0",
           },
           body: form.toString(),
           signal: AbortSignal.timeout(SEND_TIMEOUT_MS),

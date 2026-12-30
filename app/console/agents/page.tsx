@@ -5,7 +5,7 @@ import { SettingsShell } from "@/components/console/form-parts";
 import { AgentsList } from "@/components/console/agents-list";
 
 export const metadata: Metadata = {
-  title: "Agents — Front Desk",
+  title: "Agents — Wicket",
   description: "See the agents that book with your shop and their recent activity.",
 };
 

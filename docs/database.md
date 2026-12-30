@@ -1,6 +1,6 @@
 # Database (Supabase Postgres)
 
-Front Desk stores shops, services, staff hours, booking rules, blocked time, bookings and their history, people's approvals, and the alerts sent to owners, in Postgres, hosted on Supabase.
+Wicket stores shops, services, staff hours, booking rules, blocked time, bookings and their history, people's approvals, and the alerts sent to owners, in Postgres, hosted on Supabase.
 
 | File | What it is |
 |---|---|
@@ -54,12 +54,12 @@ Booking state changes are conditional: `UPDATE bookings … WHERE id = … AND s
 
 ### Database time and `FRONTDESK_NOW`
 
-`created_at` (bookings and alerts), `events.at`, `cancelled_at`, `completed_at` and `no_show_at` are set by the database with `now()` (the start of the transaction). `FRONTDESK_NOW` freezes only Front Desk's own clock, which drives the booking rules (see [frontdesk-api.md](frontdesk-api.md)). So with Postgres:
+`created_at` (bookings and alerts), `events.at`, `cancelled_at`, `completed_at` and `no_show_at` are set by the database with `now()` (the start of the transaction). `FRONTDESK_NOW` freezes only Wicket's own clock, which drives the booking rules (see [frontdesk-api.md](frontdesk-api.md)). So with Postgres:
 - `createdAt`, event times and the lifecycle timestamps show real time, even when the app clock is frozen.
 
 The in-memory store (no `DATABASE_URL`) stamps all of these with the app clock instead, so with `FRONTDESK_NOW` set they show the frozen instant.
 
-The consent times are the exception: `bookings.approve_by` and `approvals.decided_at` come from Front Desk's clock in both stores, because the hold is decided with it. So with `FRONTDESK_NOW` frozen a hold never lapses; restart with a later `FRONTDESK_NOW` to see it expire.
+The consent times are the exception: `bookings.approve_by` and `approvals.decided_at` come from Wicket's clock in both stores, because the hold is decided with it. So with `FRONTDESK_NOW` frozen a hold never lapses; restart with a later `FRONTDESK_NOW` to see it expire.
 
 ## Set up a Supabase project
 
@@ -127,7 +127,7 @@ What 0002 does to existing data:
 - `services` gets a check that `deposit_cents <= price_cents`. It's validated against existing rows, so 0002 fails if a service already has a deposit larger than its price; fix that row first.
 - The new tables start empty, so old bookings have no events.
 
-It's additive, so it's compatible with the Ring 0 code already deployed: new tables, nullable columns, a `deposit_cents` column with a default, and widened checks that Ring 0's writes already meet. If the new code is deployed before the integration has applied 0002, Front Desk calls fail with `internal` until it has.
+It's additive, so it's compatible with the Ring 0 code already deployed: new tables, nullable columns, a `deposit_cents` column with a default, and widened checks that Ring 0's writes already meet. If the new code is deployed before the integration has applied 0002, Wicket calls fail with `internal` until it has.
 
 ### Ring 1b: applying 0003
 
@@ -167,7 +167,7 @@ What 0004 does to existing data:
 - `alerts` starts empty: bookings confirmed or cancelled before 0004 have no alerts.
 - It drops `idempotency_keys`. Nothing deployed reads or writes it since the MVP reset.
 
-The code already deployed tolerates it: it never reads `owner_email` or `alerts`. If the new code is deployed before the integration has applied 0004, reading a shop's policies fails, so most Front Desk calls fail with `internal` until it has; `/api/status` names what's missing.
+The code already deployed tolerates it: it never reads `owner_email` or `alerts`. If the new code is deployed before the integration has applied 0004, reading a shop's policies fails, so most Wicket calls fail with `internal` until it has; `/api/status` names what's missing.
 
 ### The nightly tidy-up: applying 0006
 
@@ -186,7 +186,7 @@ It changes no existing data, and the code already deployed never reads `nightly_
 - The `alerts.channel` check is replaced by one that also accepts `text`. Existing rows all pass it.
 - `owner_codes` starts empty.
 
-The code already deployed tolerates it, because it never reads the new column or table. If the new code is deployed before 0007 is applied, reading a shop's policies fails (`owner_mobile`), so most Front Desk calls fail with `internal` until it is. `/api/status` names what's missing.
+The code already deployed tolerates it, because it never reads the new column or table. If the new code is deployed before 0007 is applied, reading a shop's policies fails (`owner_mobile`), so most Wicket calls fail with `internal` until it is. `/api/status` names what's missing.
 
 ### Agent identity: applying 0009
 
@@ -267,7 +267,7 @@ Set **one** sender's variables for **Production** only (previews then never text
 | `PHOTON_API_KEY`, `PHOTON_PROJECT_ID`, `PHOTON_LINE` | Vercel, **Production only** | No | Texting by iMessage through Photon ([texting.md](texting.md#photon-imessage)). All three set: `/api/status` `"texting": "photon"`. |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | Vercel, **Production only** | No | Texting by SMS through Twilio, when Photon isn't set ([texting.md](texting.md#twilio-sms)). Neither sender set: texting is off, and everything works as before. |
 | `STRIPE_SECRET_KEY` | Vercel (Preview and Production), local | No | A Stripe **test** secret key (`sk_test_…`): deposits are held through Stripe Checkout. Unset: deposits are off and bookings confirm without one. See [deposits.md](deposits.md#setup). |
-| `FRONTDESK_NOW` | Local, demos | No | Freeze Front Desk's clock at an RFC 3339 instant. |
+| `FRONTDESK_NOW` | Local, demos | No | Freeze Wicket's clock at an RFC 3339 instant. |
 | `DATABASE_URL_TEST` | Local, CI if wanted | No | A scratch Postgres for the Postgres tests. |
 | `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA` | Set by Vercel | — | `/api/status` reports them as `environment` and `commit`. Unset locally: `development`, `null`. |
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | Set by Vercel (Protection Bypass for Automation); a verifier's shell | — | The secret `pnpm smoke --bypass` sends past Vercel Authentication. The app doesn't read it. |
@@ -348,8 +348,8 @@ The reset re-seeds, which brings back the plain shop name, so the `update shops 
 
 | Where | Behavior |
 |---|---|
-| Local (`pnpm dev`, tests) | Front Desk uses an in-memory copy of the seed data (including Hart's policies) and logs one warning. Bookings, events and owner changes are lost when the server restarts. Good for UI work without a database. |
-| Vercel (the `VERCEL` env var is set) | Every Front Desk call fails with an `internal` error, and the function log says `DATABASE_URL is not set`. A deployment never serves fake data. `/api/status` says `not_ready` and which environment's variable to set. |
+| Local (`pnpm dev`, tests) | Wicket uses an in-memory copy of the seed data (including Hart's policies) and logs one warning. Bookings, events and owner changes are lost when the server restarts. Good for UI work without a database. |
+| Vercel (the `VERCEL` env var is set) | Every Wicket call fails with an `internal` error, and the function log says `DATABASE_URL is not set`. A deployment never serves fake data. `/api/status` says `not_ready` and which environment's variable to set. |
 
 The wiring lives in [`lib/server/frontdesk/deps.ts`](../lib/server/frontdesk/deps.ts).
 

@@ -83,11 +83,11 @@ export async function signinNeededFor(request: Request): Promise<string | null> 
   for (const message of Array.isArray(body) ? body : [body]) {
     if (!message || typeof message !== "object" || (message as { method?: unknown }).method !== "tools/call") continue;
     const params = (message as { params?: { name?: unknown; arguments?: unknown } }).params;
-    if (params?.name === "list_my_bookings") return "Sign in to Front Desk to see your bookings.";
+    if (params?.name === "list_my_bookings") return "Sign in to Wicket to see your bookings.";
     if (params?.name === "book") {
       const args = (params.arguments && typeof params.arguments === "object" ? params.arguments : {}) as Record<string, unknown>;
       if (isBlank(args.customer_name)) {
-        return "Sign in to Front Desk to book as yourself, or call book again with customer_name.";
+        return "Sign in to Wicket to book as yourself, or call book again with customer_name.";
       }
     }
   }
@@ -237,7 +237,7 @@ export function registerCustomerTools(
         "List the signed-in person's bookings at Hart's Barbers: every status, from the last 7 days on, sorted by start, " +
         "each with its booking id (use it with get_booking and cancel), service, time, status, deposit and, while it " +
         "awaits approval, the approval link. Also returns who is signed in (customer.name and customer.phone). " +
-        "Takes no arguments. It needs the person signed in to Front Desk: if they aren't, the request asks them to " +
+        "Takes no arguments. It needs the person signed in to Wicket: if they aren't, the request asks them to " +
         "sign in (name and mobile number) and is retried. Read-only, apart from recording holds that ran out. " +
         'On failure the result has isError: true and its text is JSON: { error: { code, message, next_action } }; follow next_action.',
       inputSchema: z.object({}),
@@ -256,8 +256,8 @@ export function registerCustomerTools(
           // The gate answers 401 before an anonymous call gets here; this is for a handler mounted without it.
           throw new FrontDeskError(
             "invalid_request",
-            "list_my_bookings needs the person signed in to Front Desk.",
-            "Ask the person to connect Front Desk and sign in with their name and mobile number, then call it again.",
+            "list_my_bookings needs the person signed in to Wicket.",
+            "Ask the person to connect Wicket and sign in with their name and mobile number, then call it again.",
           );
         }
         const deps = getDeps();

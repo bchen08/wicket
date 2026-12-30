@@ -36,7 +36,7 @@ export function toApiError(err: unknown): ApiError {
     error: {
       code: "internal",
       message: "Something went wrong on our side.",
-      next_action: "Retry the same call once. If it fails again, tell the user Front Desk is unavailable right now.",
+      next_action: "Retry the same call once. If it fails again, tell the user Wicket is unavailable right now.",
     },
   };
 }

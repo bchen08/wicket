@@ -292,7 +292,7 @@ function bookResponse(
   const statusUrl = `${deps.baseUrl}/api/approvals/${approval.url.slice(approval.url.lastIndexOf("/") + 1)}`;
   const name = booking.customer.displayName;
   const send = texted
-    ? `Front Desk texted ${name} the link to approve or decline at ${booking.customer.phone}, so don't send it again ` +
+    ? `Wicket texted ${name} the link to approve or decline at ${booking.customer.phone}, so don't send it again ` +
       `(it's ${approval.url} if they ask). `
     : `Send ${name} this link right away to approve or decline: ${approval.url}. `;
   const next_action =
@@ -352,7 +352,7 @@ export async function bookingPage(deps: FrontDeskDeps, shopSlug: string): Promis
 export function discovery(origin: string, shopSlug: string = DEFAULT_SHOP_SLUG): FrontDeskDiscovery {
   const paths = webPaths(shopSlug);
   return {
-    name: "Front Desk",
+    name: "Wicket",
     description:
       "Book appointments at small businesses. Use the MCP endpoint if you can; otherwise the web API. " +
       "No booking is final until the person approves it with the link booking returns. agentsMd explains it all.",
@@ -389,7 +389,7 @@ export async function agentsMd(deps: FrontDeskDeps, shopSlug: string): Promise<s
 
   return `# Book an appointment at ${shop.name} (for AI agents)
 
-${shop.name} takes appointments through Front Desk. This page is everything an AI agent needs to book one
+${shop.name} takes appointments through Wicket. This page is everything an AI agent needs to book one
 for a person. All times are in ${shop.timezone}. Today is ${today} there.
 
 No booking is final until the person approves it. Booking holds the time for ${APPROVAL_HOLD_MINUTES} minutes and
@@ -437,7 +437,7 @@ Content-Type: application/json
 - name: the name the booking is under, 1 to 80 characters. Required. Ask the person if you don't know it.
 - bookedBy: your name as an agent; the person and the shop see it. Optional.
 - phone: the person's mobile number with its country code, e.g. "+14015550123". Optional; only if they gave
-  it to you. Where the shop can text, Front Desk texts them the approval link and the answer has
+  it to you. Where the shop can text, Wicket texts them the approval link and the answer has
   "texted": true, so you don't send it again.
 - mandate: optional, the person's limits, e.g. {"priceCapCents": 5000, "depositCapCents": 1000,
   "window": {"from": "2026-11-14T12:00:00-05:00", "to": "2026-11-14T18:00:00-05:00"}}. Money is in cents.
@@ -461,7 +461,7 @@ Book once per booking: booking the same time again while the hold is on gets slo
 ### Step 3: send the approval link
 
 Send the person booking.approval.url right away (if you posted a form in a browser, it's the page you
-landed on), unless the answer says "texted": true: then Front Desk already texted it to them. The page shows the shop, the service, the time, the price, the deposit, the rules, your name
+landed on), unless the answer says "texted": true: then Wicket already texted it to them. The page shows the shop, the service, the time, the price, the deposit, the rules, your name
 and the name booked under. The person approves, not you: opening the link and tapping Approve is their
 consent. If the service has a deposit, approving takes them to a payment page to place it as a hold on
 their card (charged only for a no-show or a late cancellation), and the booking is confirmed once it's
@@ -487,7 +487,7 @@ Tell the person what happened and follow next_action.
 - outside_mandate (422): the service or time breaks the person's limits (details.field says which).
 - invalid_request (400): a missing or bad field; details.field names it.
 - not_found (404): no such shop or service; details.valid_service_ids lists the services.
-- internal (500): our fault. Retry once; if it fails again, tell the person Front Desk is unavailable.
+- internal (500): our fault. Retry once; if it fails again, tell the person Wicket is unavailable.
 
 ### Cancelling
 

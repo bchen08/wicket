@@ -34,7 +34,7 @@ export function Masthead() {
     <header className="border-b border-border">
       <div className={`${shell} flex min-h-16 items-center justify-between gap-4`}>
         <Link href="/" className="font-serif text-xl">
-          Front Desk
+          Wicket
         </Link>
         <Button asChild>
           <Link href="/console">Open your console</Link>
@@ -90,7 +90,7 @@ const story = [
   },
   {
     time: "2:14 pm",
-    text: "Front Desk holds 2:30 and texts them a link to approve it.",
+    text: "Wicket holds 2:30 and texts them a link to approve it.",
     artifact: <ApprovalText />,
   },
   {
@@ -232,9 +232,9 @@ function TrustModel() {
   return (
     <div className="flex flex-col gap-8 border-t border-border pt-10">
       <div className="flex max-w-2xl flex-col gap-3">
-        <h3 className="font-serif text-xl">How Front Desk trusts agents</h3>
+        <h3 className="font-serif text-xl">How Wicket trusts agents</h3>
         <p className="leading-relaxed text-muted-foreground text-pretty">
-          {"Front Desk implements "}
+          {"Wicket implements "}
           <a href={papSpecHref} className="text-foreground underline underline-offset-4">
             PAP 0.4
           </a>

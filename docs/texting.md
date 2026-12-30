@@ -1,6 +1,6 @@
 # Texting
 
-Front Desk can send text messages. When a text sender is configured, three things happen by text:
+Wicket can send text messages. When a text sender is configured, three things happen by text:
 
 1. **The approval link goes to the person.** An agent that books with the person's mobile number (MCP `customer_phone`, web `phone`) gets the link texted to that number. The result says so (`texted: true`), so the agent doesn't send it again.
 2. **The owner gets every alert on their phone.** Every [owner alert](frontdesk-api.md#owner-alerts) (a new booking, or a cancellation) is also texted to the shop's `ownerMobile`. The email or log line still goes out exactly as before.
@@ -47,7 +47,7 @@ Calls 2–4 are "create or get": they return the existing User or chat if there 
 If the lookup itself fails (a refusal such as 403 `INSUFFICIENT_SCOPE`, or no answer), the text fails. It doesn't fall back to `PHOTON_LINE`, because a failed lookup doesn't mean the person has no line.
 
 **To add someone on a shared line:**
-1. Add them in Photon's dashboard with their phone number, in E.164. An iMessage email address won't match the number Front Desk texts. Photon assigns them a line from the pool.
+1. Add them in Photon's dashboard with their phone number, in E.164. An iMessage email address won't match the number Wicket texts. Photon assigns them a line from the pool.
 2. They send one iMessage to their assigned line.
 3. Texts to their number now arrive from that line.
 
@@ -82,7 +82,7 @@ Both senders give the provider 8 seconds to answer. There are no retries (`TODO(
 
   The text names the agent, the shop, the service, the time in the shop's zone, and the approval link (on the origin of the request that booked).
 - **The result says whether it was texted:** `BookResult.texted` (MCP structuredContent) and `WebBookResponse.texted`.
-  - `true`: Front Desk texted the link. The text content and the web `next_action` tell the agent not to send it again (and still include the link, in case the person asks).
+  - `true`: Wicket texted the link. The text content and the web `next_action` tell the agent not to send it again (and still include the link, in case the person asks).
   - `false`: no phone was given, texting is off, or the text didn't go through. The agent sends `booking.approval.url` as before.
 - A text that doesn't go through never fails the booking. The hold is stored by then, so failing would make the agent retry into `slot_taken`. The failure is logged as `booking.approval_text_failed` (with the booking id and the provider's error, not the number).
 
@@ -109,7 +109,7 @@ Only where texting is on and the shop has an `ownerMobile`. The access code (`OW
 | `POST /api/owner/code` | no body (JSON, or a form post) | 200 `OwnerCodeResponse` `{ "sent": true, "sentTo": "•••• 0199", "expiresAt": "…Z" }`; form post → 303 `/console/unlock?code=sent` |
 | `POST /api/owner/session` | `{ "code": "042917" }` (JSON), or a form post with a `code` field | 200 `OwnerSessionResponse` plus the `fd_owner` cookie; form post → 303 `/console` |
 
-- **`POST /api/owner/code`** makes a random 6-digit code, stores it, and texts `042917 is your Front Desk code for Hart's Barbers. It works once, for 10 minutes.` to `ownerMobile`. If it can't, `details.reason` (or the unlock page's `?error=`) says why:
+- **`POST /api/owner/code`** makes a random 6-digit code, stores it, and texts `042917 is your Wicket code for Hart's Barbers. It works once, for 10 minutes.` to `ownerMobile`. If it can't, `details.reason` (or the unlock page's `?error=`) says why:
   - `texting_off`: no text sender is configured. 400 `invalid_request`.
   - `no_mobile`: the shop has no `ownerMobile`. 400 `invalid_request`.
   - `send_failed`: the provider refused the text. 500 `internal`. The answer shows only the masked number; the provider's message goes to the log (`owner.code_text_failed`).
@@ -133,10 +133,10 @@ The migration is additive only:
 ## Security not built (MVP)
 
 These are on purpose, per the MVP rule in AGENTS.md:
-- `POST /api/owner/code` has no rate limit. Anyone can make Front Desk text the owner a code, as often as they like, which spends provider credit and could annoy the owner.
+- `POST /api/owner/code` has no rate limit. Anyone can make Wicket text the owner a code, as often as they like, which spends provider credit and could annoy the owner.
 - Codes have no attempt limit or lockout. Six digits with ten minutes per code can be guessed by a determined script.
 - Codes are stored as plain text.
-- `customer_phone` isn't verified. An agent can make Front Desk text an approval link to any number. The link only lets that number approve or decline that one hold.
+- `customer_phone` isn't verified. An agent can make Wicket text an approval link to any number. The link only lets that number approve or decline that one hold.
 
 ## Tests
 

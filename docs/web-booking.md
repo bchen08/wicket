@@ -1,4 +1,4 @@
-# Front Desk web booking API (no MCP)
+# Wicket web booking API (no MCP)
 
 Plain HTTP routes for booking, so an agent that can only make web requests, or drive a browser, can book Hart's without MCP. The web booking page (v0) uses the same routes. It's the same engine as the [MCP tools](frontdesk-api.md): the routes call the same service-layer functions (`getAvailability`, `book`), so the slots, the rules, the error codes and the approval link are the same.
 
@@ -116,7 +116,7 @@ curl -s -X POST http://localhost:3000/api/shops/harts/book -H "Content-Type: app
 }
 ```
 
-`texted` is `true` when a `phone` was given and Front Desk texted it the link (texting on). `next_action` then says "Front Desk texted Maya the link to approve or decline at +1…, so don't send it again", and still includes the link in case the person asks.
+`texted` is `true` when a `phone` was given and Wicket texted it the link (texting on). `next_action` then says "Wicket texted Maya the link to approve or decline at +1…, so don't send it again", and still includes the link in case the person asks.
 
 - `booking` is the same `Booking` MCP `book` returns. `approval.url` is on the origin of this request, so it works on previews and in production.
 - `statusUrl` is the approval link's own API, [`GET /api/approvals/<token>`](frontdesk-api.md#get-apiapprovalstoken--approvalview): its `status` is `pending`, `awaiting_deposit` (approved, but the deposit isn't paid yet; see [deposits.md](deposits.md)), `approved`, `declined` or `expired`. It's how a web agent checks the answer (there's no web `get_booking`).
@@ -201,11 +201,11 @@ An unknown shop is the 404 `ApiError` envelope (JSON).
 
 ## `GET /.well-known/front-desk.json` → `FrontDeskDiscovery`
 
-Where agents find Front Desk. `next.config.ts` rewrites it to `/api/well-known/front-desk`. It reads no data, so it answers even when the database is down.
+Where agents find Wicket. `next.config.ts` rewrites it to `/api/well-known/front-desk`. It reads no data, so it answers even when the database is down.
 
 ```json
 {
-  "name": "Front Desk",
+  "name": "Wicket",
   "description": "Book appointments at small businesses. Use the MCP endpoint if you can; otherwise the web API. No booking is final until the person approves it with the link booking returns. agentsMd explains it all.",
   "shop": "harts",
   "mcp": "http://localhost:3000/api/mcp",

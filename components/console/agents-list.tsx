@@ -39,7 +39,7 @@ export async function AgentsList() {
         </TableBody>
       </Table>
     </div>
-    <p id="agents-table-note" className="text-center text-sm text-muted-foreground">Verified agents seen by Front Desk · Times in {data.shop.timezone}</p>
+    <p id="agents-table-note" className="text-center text-sm text-muted-foreground">Verified agents seen by Wicket · Times in {data.shop.timezone}</p>
     <p className="text-center text-sm text-muted-foreground">{data.unconfirmedBookings} bookings from agents that didn&apos;t identify themselves</p>
   </section>;
 }

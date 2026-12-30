@@ -126,7 +126,7 @@ describe("book with the person's phone: the approval link by text", () => {
     expect(result.isError).toBeFalsy();
     expect(result.structuredContent.texted).toBe(true);
     expect(result.structuredContent.booking.customer.phone).toBe(PHONE_E164);
-    expect(result.content[0].text).toContain(`Front Desk texted Maya the approval link at ${PHONE_E164}, so don't send it again`);
+    expect(result.content[0].text).toContain(`Wicket texted Maya the approval link at ${PHONE_E164}, so don't send it again`);
     expect(texter.sent).toHaveLength(1);
   });
 
@@ -146,7 +146,7 @@ describe("book with the person's phone: the approval link by text", () => {
     const body = (await res.json()) as WebBookResponse;
     expect(body.texted).toBe(true);
     expect(body.booking.customer.phone).toBe(PHONE_E164);
-    expect(body.next_action).toContain(`Front Desk texted Maya the link to approve or decline at ${PHONE_E164}, so don't send it again`);
+    expect(body.next_action).toContain(`Wicket texted Maya the link to approve or decline at ${PHONE_E164}, so don't send it again`);
     expect(texter.sent[0].body.startsWith("maya-assistant asked Hart's Barbers to book Beard trim")).toBe(true);
   });
 
@@ -355,7 +355,7 @@ describe("Policies.ownerMobile", () => {
 // ---- Owner sign-in by texted code ----
 
 describe("owner sign-in by texted code", () => {
-  const codeIn = (texter: ReturnType<typeof recordingTexter>) => /^(\d{6}) is your Front Desk code/.exec(texter.sent.at(-1)!.body)![1];
+  const codeIn = (texter: ReturnType<typeof recordingTexter>) => /^(\d{6}) is your Wicket code/.exec(texter.sent.at(-1)!.body)![1];
   const sessionOptions = (deps: FrontDeskDeps, token: string | undefined = TOKEN) => ({
     getToken: () => token,
     now: () => NOW.getTime(),
@@ -381,7 +381,7 @@ describe("owner sign-in by texted code", () => {
     expect(await res.json()).toEqual<OwnerCodeResponse>({ sent: true, sentTo: "•••• 0199", expiresAt: "2026-11-09T17:10:00Z" });
     expect(texter.sent).toHaveLength(1);
     expect(texter.sent[0].to).toBe(OWNER_MOBILE);
-    expect(texter.sent[0].body).toMatch(/^\d{6} is your Front Desk code for Hart's Barbers\. It works once, for 10 minutes\.$/);
+    expect(texter.sent[0].body).toMatch(/^\d{6} is your Wicket code for Hart's Barbers\. It works once, for 10 minutes\.$/);
 
     const code = codeIn(texter);
     const ok = await signIn(deps, { code });

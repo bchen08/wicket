@@ -80,12 +80,12 @@ describe("createNotifier: sending", () => {
     expect(headers.get("authorization")).toBe("Bearer re_test_123");
     expect(headers.get("content-type")).toBe("application/json");
     expect(JSON.parse(String(calls[0].init.body))).toEqual({
-      from: "Front Desk <onboarding@resend.dev>",
+      from: "Wicket <onboarding@resend.dev>",
       to: ["dana@example.com"],
       subject: "New booking: Haircut, Sat 14 Nov 2:00 pm",
       text: alertText(a),
     });
-    expect(ALERT_FROM).toBe("Front Desk <onboarding@resend.dev>");
+    expect(ALERT_FROM).toBe("Wicket <onboarding@resend.dev>");
     expect(log).not.toHaveBeenCalled();
   });
 

@@ -92,10 +92,10 @@ export async function checkAuthorizationRequest(deps: SigninDeps, input: Authori
     location: errorRedirect(deps, params, error, description),
   });
   if (params.response_type !== "code") {
-    return refuse("unsupported_response_type", "Front Desk supports response_type=code only.");
+    return refuse("unsupported_response_type", "Wicket supports response_type=code only.");
   }
   if (params.code_challenge === "") {
-    return refuse("invalid_request", "code_challenge is required: Front Desk uses PKCE with S256.");
+    return refuse("invalid_request", "code_challenge is required: Wicket uses PKCE with S256.");
   }
   if (params.code_challenge_method !== "S256") {
     return refuse("invalid_request", "code_challenge_method must be S256.");
@@ -126,7 +126,7 @@ export async function getSigninView(
   const check = await checkAuthorizationRequest(deps, readAuthorizationParams(get));
   if (check.kind === "error") return { kind: "error", message: check.message };
   if (check.kind === "redirect") {
-    return { kind: "error", message: "This sign-in link is incomplete. Go back to your assistant and connect Front Desk again." };
+    return { kind: "error", message: "This sign-in link is incomplete. Go back to your assistant and connect Wicket again." };
   }
   const shop = await deps.catalog.getShop(SIGNIN_SHOP_SLUG);
   const error = get("error");

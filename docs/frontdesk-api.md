@@ -1,6 +1,6 @@
-# Front Desk agent API (MCP)
+# Wicket agent API (MCP)
 
-Front Desk lets AI agents (Claude, ChatGPT, personal agents) ask a small business what it offers, what its rules are and when it's free, then book or cancel an appointment. Agents connect over the [Model Context Protocol](https://modelcontextprotocol.io). The UI reads the same data over plain JSON routes, and the owner's console changes it over owner routes.
+Wicket lets AI agents (Claude, ChatGPT, personal agents) ask a small business what it offers, what its rules are and when it's free, then book or cancel an appointment. Agents connect over the [Model Context Protocol](https://modelcontextprotocol.io). The UI reads the same data over plain JSON routes, and the owner's console changes it over owner routes.
 
 **No booking is final until a real person approves it.** `book` holds the slot for 10 minutes and returns an approval link; the person opens it and approves or declines. Opening the link and tapping Approve is the consent. This works with any MCP client, with no OAuth. See [Consent flow](#consent-flow).
 
@@ -60,7 +60,7 @@ The HTTP status applies to the `/api/shops/*` and `/api/approvals/*` routes. Too
 | `outside_mandate` | 422 | `book`: the service or time breaks the person's [mandate](#mandate). | `field`: `price_cap` (+ `priceCents`, `priceCapCents`), `deposit_cap` (+ `depositCents`, `depositCapCents`) or `window` (+ `window`, `start`, `end`) | "Ask the person to widen their limit, or choose a different service or time." |
 | `approval_expired` | 410 | Approval routes: the 10-minute hold ran out before the person approved (the booking is `expired`). | `status`, `booking_id` | "Ask your agent to book again." |
 | `approval_closed` | 409 | Approval routes: the request was already approved or declined, or the agent or shop cancelled the booking. | `status`, plus `decision` when it was answered | "Nothing more to do with this link. Ask your agent if you need a new booking." |
-| `internal` | 500 | Our fault: the database is unreachable, `DATABASE_URL` is missing on Vercel, or `FRONTDESK_NOW` is invalid. | none | "Retry the same call once. If it fails again, tell the user Front Desk is unavailable right now." |
+| `internal` | 500 | Our fault: the database is unreachable, `DATABASE_URL` is missing on Vercel, or `FRONTDESK_NOW` is invalid. | none | "Retry the same call once. If it fails again, tell the user Wicket is unavailable right now." |
 
 ## `list_services`
 
@@ -266,7 +266,7 @@ Other `invalid_request` cases:
 - `start` must be one of the starts `get_availability` just returned for the same service. Any other time is refused with the most specific code (see Errors).
 - **Call it once per booking.** Calling it again for the same time gets `slot_taken` while the first hold is on (the database's `no_overlap` constraint), so a retry can't double-book. If a call timed out, an agent that has the booking id calls `get_booking`; otherwise it checks `get_availability` or with the person before booking again.
 - **`mandate` is optional:** the person's limits. The server refuses a booking outside them (`outside_mandate`) and shows them on the approval page. See [Mandate](#mandate). `TODO(ring-2)`: required once agents sign in.
-- **`customer_phone` is optional:** the person's mobile number, E.164. It's stored on the booking (`customer.phone`). Where texting is on, Front Desk texts the approval link to it and the result has `texted: true`; the agent then doesn't send the link again. `texted: false` means the agent sends it as usual. See [texting.md](texting.md#1-the-approval-link-by-text).
+- **`customer_phone` is optional:** the person's mobile number, E.164. It's stored on the booking (`customer.phone`). Where texting is on, Wicket texts the approval link to it and the result has `texted: true`; the agent then doesn't send the link again. `texted: false` means the agent sends it as usual. See [texting.md](texting.md#1-the-approval-link-by-text).
 - **No deposit is collected yet.** `depositCents` is the deposit the service required when it was booked; it will be collected once deposits are enabled.
 - **The owner isn't told about a hold**, only about a booking the person approved.
 - `agent` says who booked ([agent-identity.md](agent-identity.md)). An agent that speaks PAP 0.4 sends a signed `Poppy-Session` header. When it verifies, the booking shows `agent: { name, confirmed: true, clientId }`, where `name` is the `client_name` from the agent's signed client metadata. A header that doesn't verify gets HTTP 400 `invalid_session`, and no tool runs.
@@ -327,7 +327,7 @@ Booking id: bd3db26a-83b1-403c-b923-357982915d3c. Don't book this time again whi
 }
 ```
 
-This example ran with the clock frozen at Tue 10 Nov, 11:00 am. With Postgres, `createdAt` is the database's real time; `approval.expiresAt` always follows Front Desk's clock. The link's origin is the origin of the request the agent made to `/api/mcp`, so it works on previews and in production with no setting.
+This example ran with the clock frozen at Tue 10 Nov, 11:00 am. With Postgres, `createdAt` is the database's real time; `approval.expiresAt` always follows Wicket's clock. The link's origin is the origin of the request the agent made to `/api/mcp`, so it works on previews and in production with no setting.
 
 **How it decides:**
 1. It checks the arguments, the mandate included (`invalid_request`).
@@ -582,7 +582,7 @@ Pass a booking id to get_booking for details or to cancel (tell the person the d
 A booking only becomes final when the person it's for approves it themselves, through a link only they receive. Nothing depends on the MCP client: any client that can show a link works, with no OAuth.
 
 ```
-agent                         Front Desk                         person
+agent                         Wicket                             person
   │  book(service, start, name,    │                                  │
   │       mandate?)                │                                  │
   │ ─────────────────────────────► │ hold the slot 10 min             │
@@ -820,7 +820,7 @@ The database also stamps `cancelled_at` and `cancelled_by` (`agent`, `owner` or 
 Plain JSON, request-time only (never cached; `Cache-Control: no-store`). Types are in `lib/types/frontdesk.ts`. Failures use the `ApiError` envelope with the status from the [error codes](#error-codes) table. An unknown shop returns **404**:
 
 ```json
-{ "error": { "code": "not_found", "message": "No shop with slug \"nope\".", "next_action": "Check the shop slug. Front Desk currently serves one shop: harts.", "details": { "shop": "nope" } } }
+{ "error": { "code": "not_found", "message": "No shop with slug \"nope\".", "next_action": "Check the shop slug. Wicket currently serves one shop: harts.", "details": { "shop": "nope" } } }
 ```
 
 Unexpected failures return **500** with `code: "internal"`.
@@ -871,7 +871,7 @@ Public: no token, and it never shows a secret value or a connection string. Alwa
 - `status` is `ready` exactly when `problems` is empty. Each problem is one sentence saying what to fix and where.
 - `environment` is `VERCEL_ENV` (`development` when unset); `commit` is `VERCEL_GIT_COMMIT_SHA`'s first 7 characters, or `null`.
 - `database.mode` is `postgres` when `DATABASE_URL` is set, else `memory`. `reachable` is whether it answered (within 8 seconds per query).
-- `database.schema` is `current` only if every table and column Front Desk reads and writes exists (`REQUIRED_SCHEMA` in `lib/server/frontdesk/schema.ts`), `outdated` with `missing` naming what isn't there (`table.column`, or a bare table name), or `unknown` when the database couldn't be inspected.
+- `database.schema` is `current` only if every table and column Wicket reads and writes exists (`REQUIRED_SCHEMA` in `lib/server/frontdesk/schema.ts`), `outdated` with `missing` naming what isn't there (`table.column`, or a bare table name), or `unknown` when the database couldn't be inspected.
 - `database.writesAllowed`: never in production; elsewhere only when `shopName` ends in "(preview)" (the Preview database) or the data is in memory. A preview on a database without that mark is `not_ready`, since it might be production's.
 - `ownerAccess` is whether `OWNER_API_TOKEN` is set. `approvalLinks.origin` is the request's origin: approval links are built on the origin of the request that creates them.
 - `alerts` is how [owner alerts](#owner-alerts) go out: `email` when `RESEND_API_KEY` is set (Production), else `log`. Neither is a problem.
@@ -1312,7 +1312,7 @@ The owner hears about every booking that is confirmed or cancelled, and every al
 No alert for a hold on its own, a hold that lapses, or anything the owner does themselves (their cancel, complete or no-show).
 
 **Channel.** Picked per alert (`createNotifier` in `lib/server/notify/notifier.ts`):
-- `email` when `RESEND_API_KEY` is set **and** the shop has an `ownerEmail` ([Policies](#policies)). One plain-text email through Resend's HTTP API, from `Front Desk <onboarding@resend.dev>` (`TODO(ring-3)`: the shop's own domain). With that shared sender, **Resend only delivers to the Resend account's own email address**, so the account must be created with the address the owner's alerts go to.
+- `email` when `RESEND_API_KEY` is set **and** the shop has an `ownerEmail` ([Policies](#policies)). One plain-text email through Resend's HTTP API, from `Wicket <onboarding@resend.dev>` (`TODO(ring-3)`: the shop's own domain). With that shared sender, **Resend only delivers to the Resend account's own email address**, so the account must be created with the address the owner's alerts go to.
 - `log` everywhere else: one JSON line in the function log (Vercel → Logs), e.g. `{"event":"booking.confirmed","id":"…","shop":"harts","service":"haircut","start":"…","customer_first_name":"Maya","subject":"New booking: Haircut, Sat 14 Nov 2:30 pm"}`. It has the customer's first name only. Previews have no `RESEND_API_KEY`, so their alerts are always logged.
 
 `/api/status` says which (`"alerts": "email"` or `"log"`); neither is a problem.
@@ -1489,7 +1489,7 @@ The seed ([`supabase/seed.sql`](../supabase/seed.sql)) has one shop, and the in-
 
 ### Freezing time: `FRONTDESK_NOW`
 
-Set `FRONTDESK_NOW` to an RFC 3339 instant to freeze Front Desk's clock. Demos are then reproducible, because everything that depends on "now" is computed from that instant: the lead time, the horizons, which starts are past, the cancellation window, whether an appointment has started, and the hold's 10 minutes. To see a hold expire, restart with `FRONTDESK_NOW` more than 10 minutes later.
+Set `FRONTDESK_NOW` to an RFC 3339 instant to freeze Wicket's clock. Demos are then reproducible, because everything that depends on "now" is computed from that instant: the lead time, the horizons, which starts are past, the cancellation window, whether an appointment has started, and the hold's 10 minutes. To see a hold expire, restart with `FRONTDESK_NOW` more than 10 minutes later.
 
 ```bash
 FRONTDESK_NOW=2026-11-10T10:00:00-05:00 pnpm dev
@@ -1529,7 +1529,7 @@ npx @modelcontextprotocol/inspector --cli http://localhost:3000/api/mcp --transp
 ### Claude (custom connector)
 
 In Claude: **Settings → Connectors → Add custom connector**.
-1. Give it a name such as "Front Desk".
+1. Give it a name such as "Wicket".
 2. Use the URL `https://<your-deployment>/api/mcp`. Claude connects from the internet, so use a deployed or preview URL, not `localhost`.
 3. Leave the OAuth fields empty; there's no auth yet.
 
@@ -1551,7 +1551,7 @@ These are marked `TODO(ring-N)` in the code:
 | ring-2 | Let agents pick the shop (by slug or URL) instead of hard-coding Hart's | `lib/server/frontdesk/mcp.ts` (`DEFAULT_SHOP_SLUG`) |
 | ring-2 | Owner sign-in replaces `OWNER_API_TOKEN` and the `fd_owner` cookie | `lib/server/frontdesk/owner-auth.ts`, `lib/server/frontdesk/owner-session.ts`, `app/api/owner/session/route.ts`, `lib/server/frontdesk/http.ts`, the owner route files |
 | ring-2 | MCP sign-in: authenticate callers (`book` and `cancel` are open to anyone) | `app/api/mcp/route.ts` |
-| ring-2 | Scope the agents seen to a shop (they're recorded for Front Desk as a whole) | `lib/server/identity/agent.ts` (`listShopAgents`) |
+| ring-2 | Scope the agents seen to a shop (they're recorded for Wicket as a whole) | `lib/server/identity/agent.ts` (`listShopAgents`) |
 | ring-2 | `get_booking` and `cancel` still trust anyone holding the booking id; agent identity fixes this | `lib/server/frontdesk/service.ts` (`getBooking`, `cancelBooking`), `app/api/mcp/route.ts` |
 | ring-2 | Require a mandate once agents sign in | `lib/server/engine/lifecycle.ts` (`decide`, book), `lib/server/frontdesk/service.ts` (`book`), `lib/types/frontdesk.ts` (`Mandate`) |
 | ring-2 | OAuth or connector sign-in for agents (Ring 1b deliberately needs none) | `app/api/mcp/route.ts` |

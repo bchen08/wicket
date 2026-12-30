@@ -59,7 +59,7 @@ export function createPhotonSender(options: PhotonOptions): TextSender {
     try {
       res = await doFetch(`${project}${path}`, {
         ...init,
-        headers: { authorization: `Bearer ${apiKey}`, "user-agent": "front-desk/1.0", ...init.headers },
+        headers: { authorization: `Bearer ${apiKey}`, "user-agent": "wicket/1.0", ...init.headers },
         signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       });
     } catch (err) {

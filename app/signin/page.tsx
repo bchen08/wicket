@@ -16,7 +16,7 @@ import { getSigninDeps } from "@/lib/server/oauth/deps";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Sign in — Front Desk",
+  title: "Sign in — Wicket",
   robots: { index: false, follow: false },
 };
 
@@ -110,7 +110,7 @@ export default function SigninPage(props: PageProps<"/signin">) {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col gap-10 px-5 py-8 leading-relaxed sm:px-8 sm:py-12">
       <Link href="/" className="w-fit text-lg font-semibold tracking-tight text-primary">
-        Front Desk<span className="text-foreground">.</span>
+        Wicket<span className="text-foreground">.</span>
       </Link>
       <Suspense
         fallback={

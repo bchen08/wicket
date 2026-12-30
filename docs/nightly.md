@@ -1,6 +1,6 @@
 # The nightly tidy-up
 
-Every night Front Desk tidies each shop by itself, so nothing waits on the owner or on someone opening a booking:
+Every night Wicket tidies each shop by itself, so nothing waits on the owner or on someone opening a booking:
 
 - **Past appointments are completed.** A confirmed booking that ended more than 3 hours ago, and that the owner didn't mark completed or a no-show, is marked `completed` (actor `system`), and its deposit hold is released in Stripe.
 - **Nothing stays open past its deadline.** A hold awaiting approval past `approve_by`, and a booking awaiting its deposit past `pay_by`, are expired, even if nobody reads them. For an unpaid deposit the Stripe Checkout page is closed, and a hold placed at the last moment is cancelled.
@@ -67,7 +67,7 @@ curl -s https://<deployment>/api/jobs/nightly
 # → { "ranAt": "2026-11-11T08:00:04.512Z", "expired": 1, "completed": 4, "depositsReleased": 3, "failures": 0 }
 ```
 
-- `ranAt`: when the run finished and was recorded, RFC 3339 in UTC (a run covers every shop). With Postgres it's the database's time, so freezing Front Desk's clock with `FRONTDESK_NOW` doesn't freeze it; the run itself decides by Front Desk's clock, like every other expiry.
+- `ranAt`: when the run finished and was recorded, RFC 3339 in UTC (a run covers every shop). With Postgres it's the database's time, so freezing Wicket's clock with `FRONTDESK_NOW` doesn't freeze it; the run itself decides by Wicket's clock, like every other expiry.
 - Errors: `500 internal` when the database can't be reached or the run can't be recorded.
 
 ### `GET /api/status` → `lastNightlyRun`
@@ -95,4 +95,4 @@ One row per run, newest read by `(ran_at desc, id desc)`. It's additive, changes
 
 ## Security not built
 
-The route has no secret: anyone can call it, as often as they like. That's on purpose. It only does what Front Desk would do anyway once a booking's time has passed: expire holds and unpaid deposits past their deadline, and complete confirmed bookings that ended more than 3 hours ago. Calling it early changes nothing that isn't already due. Vercel's `CRON_SECRET` would close it if that ever matters.
+The route has no secret: anyone can call it, as often as they like. That's on purpose. It only does what Wicket would do anyway once a booking's time has passed: expire holds and unpaid deposits past their deadline, and complete confirmed bookings that ended more than 3 hours ago. Calling it early changes nothing that isn't already due. Vercel's `CRON_SECRET` would close it if that ever matters.

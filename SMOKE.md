@@ -30,7 +30,7 @@ Items marked **[browser]** need a browser signed in to the team's Vercel account
 2. **[smoke]** `/api/health` returns `{"status":"ok","service":"emergent"}`.
 3. **[browser]** Every link and button in the header goes somewhere real (no dead `#` links).
 
-## Front Desk API (Ring 0)
+## Wicket API (Ring 0)
 
 4. **[smoke]** `/api/shops/harts/services` returns Hart's Barbers (`America/New_York`) with 3 services: `haircut`, `beard-trim`, `haircut-beard`.
    This also proves the database is connected. A 500 with `code: "internal"` usually means `DATABASE_URL` is missing for that environment, or the deployment wasn't redeployed after it was set; `/api/status` says which.
@@ -88,12 +88,12 @@ Never book on production. These checks run only where `/api/status` shows `"writ
 - **T2 [smoke]** Where texting is `off`: `POST /api/owner/code` → 400 `invalid_request` with `details.reason: "texting_off"`. SKIPPED where texting is on: it would text the owner (T5).
 - **T3 [smoke]** `POST /api/owner/session` with `{"code":"000000"}` → 401 `unauthorized`, and no cookie.
 - **T4 [smoke]** Where writes are allowed and texting is `off`: MCP `book` with `customer_phone` → `texted: false` and `booking.customer.phone` is that number; the run then declines it. SKIPPED where texting is on.
-- **T5 [by hand]** (production, texting on, Hart's `ownerMobile` set) At `/console/unlock`, tap **Text me a code** → the owner's phone gets "<6 digits> is your Front Desk code for Hart's Barbers…" within a minute, and the page asks for it. Enter it → `/console`. Enter the same code again (in a private window) → "That code didn't work". Where texting is off, the page shows only the access-code form.
+- **T5 [by hand]** (production, texting on, Hart's `ownerMobile` set) At `/console/unlock`, tap **Text me a code** → the owner's phone gets "<6 digits> is your Wicket code for Hart's Barbers…" within a minute, and the page asks for it. Enter it → `/console`. Enter the same code again (in a private window) → "That code didn't work". Where texting is off, the page shows only the access-code form.
 - **T6 [by hand]** (production, texting on) The next real booking an agent makes with the person's phone: the person gets "<agent> asked Hart's Barbers to book … Approve or decline: <link>", and the agent's result said `texted: true`. Once it's approved (or cancelled), the owner's phone gets "New booking: …" (or "Cancelled: …"), and `/api/shops/harts/alerts` lists a `text` alert `sent` next to the email or log one. Never book on production to test this: wait for a real booking.
 
 ## Connector sign-in (Claude and ChatGPT connectors)
 
-Front Desk is the OAuth authorization server for its own MCP endpoint, so a person connects it to Claude or ChatGPT once, signs in with their name and mobile number, and their agent books as them. See [docs/connector-signin.md](docs/connector-signin.md). S1–S4 are read-only and run everywhere; S5–S7 sign in and book, so they run only where `/api/status` shows `"writesAllowed": true` (the booking they make is cancelled). The checks live in `scripts/smoke-checks/signin.mjs`.
+Wicket is the OAuth authorization server for its own MCP endpoint, so a person connects it to Claude or ChatGPT once, signs in with their name and mobile number, and their agent books as them. See [docs/connector-signin.md](docs/connector-signin.md). S1–S4 are read-only and run everywhere; S5–S7 sign in and book, so they run only where `/api/status` shows `"writesAllowed": true` (the booking they make is cancelled). The checks live in `scripts/smoke-checks/signin.mjs`.
 
 - **S1 [smoke]** `/.well-known/oauth-protected-resource/api/mcp` returns `resource: <origin>/api/mcp` and `authorization_servers: [<origin>]`.
 - **S2 [smoke]** `/.well-known/oauth-authorization-server` returns `issuer: <origin>`, the authorize, token and registration endpoints on this origin, `code_challenge_methods_supported: ["S256"]`, `client_id_metadata_document_supported: true` and `token_endpoint_auth_methods_supported: ["none"]`.
@@ -115,7 +115,7 @@ Agents that speak PAP 0.4 sign their MCP requests (`Poppy-Session`), and their b
 - **A4 [smoke]** The owner's bookings list (`/api/shops/harts/bookings`, owner token) shows that booking's agent confirmed, with its name. **[browser]** The console shows that booking's agent as confirmed, with its name (once the console reads `agent.confirmed`).
 - **A5 [smoke]** `/api/shops/harts/agents` (owner token) lists the agent with `bookings: 1` and a `lastSeen`.
 - **A6 [smoke]** A plain MCP `book` (no `Poppy-Session`, as Claude or ChatGPT send) → `agent: { name: "front-desk-smoke", confirmed: false }`, with no `clientId`.
-- **A7 [by hand]** `node scripts/demo-pap-agent.mjs <PREVIEW_URL> --bypass <secret>` prints `The shop sees the agent as: Front Desk demo agent (confirmed).` and an approval link on the preview. Run it again: `/api/shops/harts/agents` shows the same agent with one more booking and a later `lastSeen`. Decline both from their links.
+- **A7 [by hand]** `node scripts/demo-pap-agent.mjs <PREVIEW_URL> --bypass <secret>` prints `The shop sees the agent as: Wicket demo agent (confirmed).` and an approval link on the preview. Run it again: `/api/shops/harts/agents` shows the same agent with one more booking and a later `lastSeen`. Decline both from their links.
 
 Add a line here whenever a feature ships that must never break. Keep each one a quick pass/fail check on a URL, and mark it **[smoke]** (then add it to `scripts/smoke.mjs`), **[browser]** or **[by hand]**.
 

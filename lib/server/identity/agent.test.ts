@@ -314,7 +314,7 @@ describe("GET /.well-known/poppy.json", () => {
     });
   });
 
-  it("still answers, as Front Desk, when the shop can't be read", async () => {
+  it("still answers, as Wicket, when the shop can't be read", async () => {
     const errors: unknown[] = [];
     const original = console.error;
     console.error = (...args: unknown[]) => void errors.push(args);
@@ -322,7 +322,7 @@ describe("GET /.well-known/poppy.json", () => {
       const res = await poppyGet(() => {
         throw new Error("DATABASE_URL is not set");
       }, new Request(`${ORIGIN}/.well-known/poppy.json`));
-      expect(((await res.json()) as PoppyDocument).organization.name).toBe("Front Desk");
+      expect(((await res.json()) as PoppyDocument).organization.name).toBe("Wicket");
     } finally {
       console.error = original;
     }

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ConsoleNavigation } from "@/components/console/navigation";
 import { consoleTheme } from "@/components/console/console-theme";
 export const metadata: Metadata = {
-  title: "Shop settings — Front Desk",
+  title: "Shop settings — Wicket",
   robots: { index: false, follow: false },
 };
 export default function ConsoleLayout({

@@ -60,7 +60,7 @@ async function readFields(request: Request): Promise<Record<string, string>> {
 
 /** A plain page for an authorization request that can't go back to the client. */
 function errorPage(message: string, status: number): Response {
-  return new Response(`Front Desk can't sign you in.\n\n${message}\n`, {
+  return new Response(`Wicket can't sign you in.\n\n${message}\n`, {
     status,
     headers: { "content-type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
   });

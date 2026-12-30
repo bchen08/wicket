@@ -48,7 +48,7 @@ function failure(reason: OwnerCodeFailure, code: "invalid_request" | "internal",
 export async function sendOwnerCode(deps: FrontDeskDeps, shopSlug: string = OWNER_SHOP_SLUG): Promise<OwnerCodeResponse> {
   const shop = await requireShop(deps, shopSlug);
   if (!deps.texter) {
-    throw failure("texting_off", "invalid_request", "Texting isn't set up on this deployment, so Front Desk can't text a code.", ACCESS_CODE_INSTEAD);
+    throw failure("texting_off", "invalid_request", "Texting isn't set up on this deployment, so Wicket can't text a code.", ACCESS_CODE_INSTEAD);
   }
   const { ownerMobile } = await policiesFor(deps, shopSlug);
   if (!ownerMobile) {

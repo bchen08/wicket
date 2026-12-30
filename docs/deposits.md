@@ -5,7 +5,7 @@ When a booking needs a deposit, approving it takes the person to a Stripe Checko
 This page supersedes the "no deposit is collected yet" notes in [frontdesk-api.md](frontdesk-api.md) and the `TODO(ring-1c)` deposit lines there. Shapes are in [`lib/types/deposits.ts`](../lib/types/deposits.ts), re-exported from `lib/types/frontdesk.ts`. The code is in [`lib/server/deposits/`](../lib/server/deposits/).
 
 ```
-agent             Front Desk                                   person              Stripe
+agent             Wicket                                       person              Stripe
   │ book ────────► │ awaiting_approval (10 min)                   │                   │
   │ send the link ───────────────────────────────────────────────►│                   │
   │                │ ◄── POST …/approve ───────────────────────── │                   │
@@ -75,7 +75,7 @@ Then, **after the database commit**, `moveDeposit()` in [`deposits.ts`](../lib/s
 
 Decline only happens before approval, when nothing has been asked for, so it moves no money. The owner cancelling always releases (the shop called it off), as `decide()` already said.
 
-**A Stripe failure never undoes the booking change.** The booking keeps its new status, the deposit keeps its state, and Front Desk records:
+**A Stripe failure never undoes the booking change.** The booking keeps its new status, the deposit keeps its state, and Wicket records:
 - one `deposit.action_failed` event (actor `system`): `{ action: "capture" | "release", message, paymentIntentId?, checkoutSessionId? }`;
 - `booking.deposit.actionFailed: { action, message, at }`, which the owner's bookings list (and every other booking response) shows. A later capture or release that succeeds clears it.
 
@@ -90,7 +90,7 @@ Whenever the server reads a booking that is `awaiting_deposit`, `syncDeposit()` 
 
 The reads that do this: the approval page and `GET /api/approvals/[token]` (Stripe's `success_url` and `cancel_url` both land there), `get_booking`, the owner's bookings list and booking detail, the owner's and agent's actions (before deciding), and `book` (for a lapsed `awaiting_deposit` booking in the way of the time it's booking, so an unpaid one never blocks a new booking). `get_availability` only reads: it stops counting an `awaiting_deposit` booking once its `pay_by` has passed, like a lapsed approval hold. Once a day the [nightly tidy-up](nightly.md) runs `syncDeposit` on every `awaiting_deposit` booking past `pay_by`, so an unpaid one never stays open even if nobody reads it. `TODO(ring-2)`: a webhook, so a paid booking confirms without anyone reading it.
 
-**Timing.** `pay_by` is approve time + 30 minutes on Front Desk's clock (`FRONTDESK_NOW` freezes it, so a frozen clock never expires an unpaid deposit, like `approve_by`). The Checkout Session's own `expires_at` is 31 minutes on real time: Stripe's minimum is 30 minutes after creation, and the extra minute keeps a slow request above it. Front Desk closes the session itself when `pay_by` passes.
+**Timing.** `pay_by` is approve time + 30 minutes on Wicket's clock (`FRONTDESK_NOW` freezes it, so a frozen clock never expires an unpaid deposit, like `approve_by`). The Checkout Session's own `expires_at` is 31 minutes on real time: Stripe's minimum is 30 minutes after creation, and the extra minute keeps a slow request above it. Wicket closes the session itself when `pay_by` passes.
 
 ## The API
 
