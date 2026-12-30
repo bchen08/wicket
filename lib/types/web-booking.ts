@@ -110,7 +110,7 @@ export type BookingPageResponse = {
 
 /** GET /.well-known/front-desk.json (public): where agents find Front Desk. */
 export type FrontDeskDiscovery = {
-  name: "Front Desk";
+  name: "Wicket";
   description: string;
   /** The shop these URLs serve, e.g. "harts". One shop for now. */
   shop: string;

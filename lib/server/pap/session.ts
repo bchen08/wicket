@@ -115,7 +115,7 @@ export async function verifySession(headers: Headers, options: VerifySessionOpti
   const header = headers.get(SESSION_HEADER);
   if (!header) throw invalid("The request has no Poppy-Session header.");
   if (!compatibleVersion(headers.get(VERSION_HEADER))) {
-    throw new PapError("version_unsupported", `Send Poppy-Version: ${PAP_VERSION} with the Session header. Front Desk serves PAP ${PAP_VERSION}.`);
+    throw new PapError("version_unsupported", `Send Poppy-Version: ${PAP_VERSION} with the Session header. Wicket serves PAP ${PAP_VERSION}.`);
   }
 
   const session = readSessionJwt(header);

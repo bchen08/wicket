@@ -1,6 +1,6 @@
 # Agent identity (PAP 0.4)
 
-Front Desk knows which agent is booking when the agent speaks **PAP 0.4** (the [Personal Agent Protocol](https://github.com/personal-agent-protocol/personal-agent-protocol), "Poppy"). Such an agent signs every MCP request with a `Poppy-Session` header. Front Desk verifies it and records the agent. The agent's bookings then show it as **confirmed**, under the name in its signed client metadata.
+Wicket knows which agent is booking when the agent speaks **PAP 0.4** (the [Personal Agent Protocol](https://github.com/personal-agent-protocol/personal-agent-protocol), "Poppy"). Such an agent signs every MCP request with a `Poppy-Session` header. Wicket verifies it and records the agent. The agent's bookings then show it as **confirmed**, under the name in its signed client metadata.
 
 Agents without PAP keep booking exactly as before. This covers Claude, ChatGPT, MCP Inspector, the web booking API and the booking page. Their bookings carry a self-reported name and show as **unconfirmed**.
 
@@ -8,7 +8,7 @@ Spec: PAP draft 0.4 at commit [`a2ca25ab43eccc045bc7f2b86d3b579088da9af1`](https
 
 | | |
 |---|---|
-| Code | [`lib/server/pap/`](../lib/server/pap) (the protocol: JWTs, keys, `verifySession`, discovery), [`lib/server/identity/agent.ts`](../lib/server/identity/agent.ts) (Front Desk's side: `identifyAgent`, the agents list, `poppy.json`) |
+| Code | [`lib/server/pap/`](../lib/server/pap) (the protocol: JWTs, keys, `verifySession`, discovery), [`lib/server/identity/agent.ts`](../lib/server/identity/agent.ts) (Wicket's side: `identifyAgent`, the agents list, `poppy.json`) |
 | Types | [`lib/types/agents.ts`](../lib/types/agents.ts): `BookingAgent`, `AgentSummary`, `AgentsResponse`, `PoppyDocument`, `PapErrorBody` |
 | Routes | `GET /.well-known/poppy.json` (public), `POST /api/mcp` with `Poppy-Session`, `GET /api/shops/[shop]/agents` (owner) |
 | Database | [`supabase/migrations/0009_agents.sql`](../supabase/migrations/0009_agents.sql): the `agents` table and `bookings.agent_client_id` |
@@ -17,7 +17,7 @@ Spec: PAP draft 0.4 at commit [`a2ca25ab43eccc045bc7f2b86d3b579088da9af1`](https
 
 ## How an agent is confirmed
 
-1. **Discovery.** The agent reads `/.well-known/poppy.json`. It names the shop, Front Desk's host (`organization.domain`) and the MCP endpoint. Front Desk's Company identifier is `https://<organization.domain>` (spec 3.2), which on an HTTPS deployment is also the issuer connector sign-in uses ([connector-signin.md](connector-signin.md)). Each preview domain and the production domain is a separate Company.
+1. **Discovery.** The agent reads `/.well-known/poppy.json`. It names the shop, Wicket's host (`organization.domain`) and the MCP endpoint. Wicket's Company identifier is `https://<organization.domain>` (spec 3.2), which on an HTTPS deployment is also the issuer connector sign-in uses ([connector-signin.md](connector-signin.md)). Each preview domain and the production domain is a separate Company.
 2. **Every MCP request** carries:
    - `Poppy-Session`: a Session JWT (`typ: poppy-session+jwt`, ES256). The agent signs it with a short-lived **delegated key**. Its header holds the delegation (`poppy_dlg`), which a key at the agent's `jwks_uri` signed.
    - `Poppy-Version: 0.4`.
@@ -54,9 +54,9 @@ Signature and expiry checks identify the agent; nothing else is built. Each of t
 - The URLs fetched get no address checks (loopback, private, link-local) and no size limit, only a 5-second timeout. The unknown-`kid` refetch isn't throttled, and `jwks_uri` isn't required to share the `client_id`'s domain.
 - Any agent whose session verifies is accepted. There's no allowlist.
 
-### `data:` client IDs (Front Desk's addition)
+### `data:` client IDs (Wicket's addition)
 
-PAP 0.4 requires an HTTPS `client_id`, with an HTTPS `jwks_uri` on the same domain. A demo agent running on someone's laptop has no HTTPS host that a Vercel preview can reach. So Front Desk also accepts a `client_id` that is a `data:` URL of the client metadata (base64 or percent-encoded JSON), whose `jwks_uri` may be a `data:` URL of the JWK Set. That metadata can't contain its own URL, so its `client_id` field isn't checked.
+PAP 0.4 requires an HTTPS `client_id`, with an HTTPS `jwks_uri` on the same domain. A demo agent running on someone's laptop has no HTTPS host that a Vercel preview can reach. So Wicket also accepts a `client_id` that is a `data:` URL of the client metadata (base64 or percent-encoded JSON), whose `jwks_uri` may be a `data:` URL of the JWK Set. That metadata can't contain its own URL, so its `client_id` field isn't checked.
 
 A `data:` agent is confirmed in the sense that the same key signed its session. Its name isn't backed by a domain: anyone can make a `data:` agent with any name. An HTTPS agent's name is vouched for by the domain serving its metadata. The console can tell the two apart by the `clientId`'s scheme.
 
@@ -65,7 +65,7 @@ A `data:` agent is confirmed in the sense that the same key signed its session. 
 `Booking.agent` is now `BookingAgent`:
 
 ```json
-{ "name": "Front Desk demo agent", "confirmed": true, "clientId": "https://agent.example/agent.json" }
+{ "name": "Wicket demo agent", "confirmed": true, "clientId": "https://agent.example/agent.json" }
 { "name": "claude-ai", "confirmed": false }
 ```
 
@@ -95,14 +95,14 @@ Owner route: `Authorization: Bearer <OWNER_API_TOKEN>` or the `fd_owner` cookie.
 }
 ```
 
-- `agents`: every PAP agent Front Desk has seen, most recently seen first. An agent that only looked (`list_services`, say) is listed with `bookings: 0` and `lastBookedAt: null`.
+- `agents`: every PAP agent Wicket has seen, most recently seen first. An agent that only looked (`list_services`, say) is listed with `bookings: 0` and `lastBookedAt: null`.
 - `bookings`: its bookings at this shop, of any status. Holds that lapsed or were declined count too.
-- `firstSeen` and `lastSeen` are its first and latest verified requests, anywhere on Front Desk. `TODO(ring-2)`: agents aren't scoped to a shop yet, since Front Desk serves one.
+- `firstSeen` and `lastSeen` are its first and latest verified requests, anywhere on Wicket. `TODO(ring-2)`: agents aren't scoped to a shop yet, since Wicket serves one.
 - `unconfirmedBookings`: the shop's bookings with no confirmed agent.
 
 ## `GET /.well-known/poppy.json` → `PoppyDocument`
 
-Public. It's built from the request's origin and needs no setting. If the shop can't be read, it still answers, named "Front Desk".
+Public. It's built from the request's origin and needs no setting. If the shop can't be read, it still answers, named "Wicket".
 
 ```json
 {
@@ -129,10 +129,10 @@ node scripts/demo-pap-agent.mjs <base-url> [--bypass <secret>] [--name <agent na
 It books a Beard trim and prints the approval link and how the shop sees the agent:
 
 ```
-Agent: Front Desk demo agent (key 3vJ0r4p9cQ2s…, kept in /var/folders/…/front-desk-demo-pap-agent.json)
+Agent: Wicket demo agent (key 3vJ0r4p9cQ2s…, kept in /var/folders/…/front-desk-demo-pap-agent.json)
 MCP: https://<preview>/api/mcp
 Booked Beard trim, Sat 14 Nov, 10:00 am EST, for Demo Customer: awaiting_approval.
-The shop sees the agent as: Front Desk demo agent (confirmed).
+The shop sees the agent as: Wicket demo agent (confirmed).
 Approve or decline it here: https://<preview>/approve/…
 Booking id: …
 ```

@@ -101,7 +101,7 @@ describe("discovery documents", () => {
       authorization_servers: [BASE],
       scopes_supported: ["bookings"],
       bearer_methods_supported: ["header"],
-      resource_name: "Front Desk",
+      resource_name: "Wicket",
     });
   });
 

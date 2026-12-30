@@ -16,7 +16,7 @@ import { textingMode } from "@/lib/server/notify/texting";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Unlock bookings — Front Desk",
+  title: "Unlock bookings — Wicket",
   robots: { index: false, follow: false },
 };
 
@@ -148,7 +148,7 @@ export default function UnlockPage({
         href="/"
         className="w-fit font-serif text-xl"
       >
-        Front Desk<span>.</span>
+        Wicket<span>.</span>
       </Link>
       <section className="mt-6 flex flex-col gap-5 border-t border-border pt-8 sm:mt-12">
         <p className="text-sm text-muted-foreground">For the shop owner</p>

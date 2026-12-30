@@ -50,7 +50,7 @@ function fakeSigninServer({ baseUrl, breaks = null }) {
     if (method === "GET" && path === "/api/oauth/authorize") {
       const client = state.clients.get(url.searchParams.get("client_id"));
       if (!client || !client.redirectUris.includes(url.searchParams.get("redirect_uri"))) {
-        return new Response("Front Desk can't sign you in.\n\nUnknown client_id.", { status: 400 });
+        return new Response("Wicket can't sign you in.\n\nUnknown client_id.", { status: 400 });
       }
       return new Response(null, { status: 302, headers: { location: `${baseUrl}/signin?${url.searchParams}` } });
     }

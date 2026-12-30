@@ -15,7 +15,7 @@ import { FrontDeskError } from "@/lib/server/frontdesk/errors";
 // /api/approvals/<token>/approve and /decline, which answer 303 back here with the new status.
 
 export const metadata: Metadata = {
-  title: "Approve your booking — Front Desk",
+  title: "Approve your booking — Wicket",
   robots: { index: false, follow: false },
 };
 
@@ -300,7 +300,7 @@ export default function ApprovePage(props: PageProps<"/approve/[token]">) {
         href="/"
         className="w-fit text-lg font-semibold tracking-tight text-primary"
       >
-        Front Desk<span className="text-foreground">.</span>
+        Wicket<span className="text-foreground">.</span>
       </Link>
       <Suspense
         fallback={

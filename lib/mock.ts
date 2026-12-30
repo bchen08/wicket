@@ -1,6 +1,6 @@
 // Everything on the landing page is Hart's Barbers as it is configured today: keep it in step with the real shop.
 
-export const contactHref = "mailto:bryanchen2026@gmail.com?subject=Front%20Desk";
+export const contactHref = "mailto:bryanchen2026@gmail.com?subject=Wicket";
 
 export const shop = {
   name: "Hart's Barbers",

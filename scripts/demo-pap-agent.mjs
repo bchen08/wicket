@@ -24,7 +24,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const DEMO_AGENT_NAME = "Front Desk demo agent";
+export const DEMO_AGENT_NAME = "Wicket demo agent";
 export const DEMO_CUSTOMER = "Demo Customer";
 export const PAP_VERSION = "0.4";
 export const BYPASS_HEADER = "x-vercel-protection-bypass";

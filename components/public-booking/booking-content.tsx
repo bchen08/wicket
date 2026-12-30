@@ -52,7 +52,7 @@ export function BookingContent({
           href="/"
           className="w-fit text-xs font-medium uppercase tracking-widest text-primary"
         >
-          Front Desk
+          Wicket
         </a>
         <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">
           {data.shop.name}
@@ -132,7 +132,7 @@ export function BookingContent({
       <footer className="border-t border-border pt-6 text-xs text-muted-foreground">
         Bookings powered by{" "}
         <a href="/" className="underline underline-offset-4">
-          Front Desk
+          Wicket
         </a>
       </footer>
     </main>

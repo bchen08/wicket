@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { BookingDetail } from "@/components/console/booking-detail";
 
 export const metadata: Metadata = {
-  title: "Booking detail — Front Desk",
+  title: "Booking detail — Wicket",
   description: "Review a booking, manage its deposit, and see its history.",
   robots: { index: false, follow: false },
 };

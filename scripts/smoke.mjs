@@ -258,7 +258,7 @@ async function readStatus(client, { baseUrl, bypass }) {
   if (res.status !== 200 || !res.json || typeof res.json.status !== "string") {
     return {
       blocked: [
-        `${baseUrl}/api/status answered HTTP ${res.status} ${snippet(res.text, 80)}: this deployment is older than /api/status, or isn't Front Desk.`,
+        `${baseUrl}/api/status answered HTTP ${res.status} ${snippet(res.text, 80)}: this deployment is older than /api/status, or isn't Wicket.`,
       ],
     };
   }
@@ -467,7 +467,7 @@ export async function runSmoke({
       { protocolVersion: MCP_LEGACY, capabilities: {}, clientInfo: { name: SMOKE_AGENT, version: "1.0.0" } },
       { modern: false },
     );
-    expect(result?.serverInfo?.name === "front-desk", `serverInfo ${snippet(JSON.stringify(result?.serverInfo))}`);
+    expect(result?.serverInfo?.name === "wicket", `serverInfo ${snippet(JSON.stringify(result?.serverInfo))}`);
     return `server ${result.serverInfo.name} ${result.serverInfo.version}, protocol ${result.protocolVersion}`;
   });
 

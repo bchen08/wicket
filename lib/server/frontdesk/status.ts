@@ -171,7 +171,7 @@ async function inspectDatabase(
     if (onVercel) {
       // deps.ts refuses to serve in-memory data on Vercel, so every Front Desk call fails here.
       problems.push(
-        `DATABASE_URL isn't set, so every Front Desk call fails: ${setVariable("DATABASE_URL", environment, true)} ` +
+        `DATABASE_URL isn't set, so every Wicket call fails: ${setVariable("DATABASE_URL", environment, true)} ` +
           "(the Supabase transaction pooler string, port 6543).",
       );
       return { mode: "memory", reachable: false, shopName: null, writesAllowed: false, schema: "unknown", missing: [] };

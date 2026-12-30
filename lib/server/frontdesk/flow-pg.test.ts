@@ -20,11 +20,11 @@ import { approveAsCustomer, recordingNotifier, TEST_BASE_URL, withBaseUrl } from
 const url = process.env.DATABASE_URL_TEST?.trim();
 
 if (!url) {
-  describe("Front Desk flow on Postgres", () => {
+  describe("Wicket flow on Postgres", () => {
     it.skip("skipped: set DATABASE_URL_TEST to a migrated, seeded Postgres to run the lifecycle flow against a real database", () => {});
   });
 } else {
-  describe("Front Desk flow on Postgres (DATABASE_URL_TEST)", () => {
+  describe("Wicket flow on Postgres (DATABASE_URL_TEST)", () => {
     const store = createPostgresStore(url);
     const sql = getPostgresClient(url);
     const run = Math.random().toString(16).slice(2, 10);

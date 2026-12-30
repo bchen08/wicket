@@ -97,7 +97,7 @@ export function shopNotFound(slug: string): FrontDeskError {
   return new FrontDeskError(
     "not_found",
     `No shop with slug "${slug}".`,
-    "Check the shop slug. Front Desk currently serves one shop: harts.",
+    "Check the shop slug. Wicket currently serves one shop: harts.",
     { shop: slug },
   );
 }

@@ -7,7 +7,7 @@ import { errorFeedback } from "@/components/console/api";
 import { SettingsShell, SaveFeedback } from "@/components/console/form-parts";
 import { PauseBookings, RulesForm } from "@/components/console/rules-form";
 export const metadata: Metadata = {
-  title: "Rules — Front Desk",
+  title: "Rules — Wicket",
   description: "Pause bookings and manage the booking rules agents follow.",
 };
 async function Rules() {

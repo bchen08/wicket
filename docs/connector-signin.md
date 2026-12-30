@@ -1,8 +1,8 @@
 # Connector sign-in
 
-People connect Front Desk to Claude or ChatGPT once and sign in with their name and mobile number. From then on their agent books **as them**: no retyping the name, and the agent can list and manage the person's own bookings. Agents that don't sign in keep working exactly as before.
+People connect Wicket to Claude or ChatGPT once and sign in with their name and mobile number. From then on their agent books **as them**: no retyping the name, and the agent can list and manage the person's own bookings. Agents that don't sign in keep working exactly as before.
 
-Front Desk is the OAuth 2.1 authorization server for its own MCP endpoint (`<origin>/api/mcp`), following the [MCP authorization spec](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) (2026-07-28) and Claude's [lazy authentication](https://claude.com/docs/connectors/building/lazy-authentication) pattern. Every deployment (each preview, production) is its own issuer, built from the request's origin, with no setting.
+Wicket is the OAuth 2.1 authorization server for its own MCP endpoint (`<origin>/api/mcp`), following the [MCP authorization spec](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) (2026-07-28) and Claude's [lazy authentication](https://claude.com/docs/connectors/building/lazy-authentication) pattern. Every deployment (each preview, production) is its own issuer, built from the request's origin, with no setting.
 
 MVP: nothing here is hashed or rate-limited, and the phone number isn't verified yet (`TODO(ring-2)`: a texted code once texting lands). See [Security not built](#security-not-built).
 
@@ -23,8 +23,8 @@ The customer is found or created by **(shop, phone)**: signing in again with the
 | Request | Answer |
 |---|---|
 | No `Authorization` header | Served exactly as before: `initialize`, `tools/list` and every tool call, except the two below. |
-| No token, `tools/call` of `list_my_bookings` | **HTTP 401** with `WWW-Authenticate: Bearer error="invalid_token", error_description="Sign in to Front Desk to see your bookings.", scope="bookings", resource_metadata="<origin>/.well-known/oauth-protected-resource/api/mcp"` |
-| No token, `tools/call` of `book` without `customer_name` (missing, null or blank) | The same 401, "Sign in to Front Desk to book as yourself, or call book again with customer_name." |
+| No token, `tools/call` of `list_my_bookings` | **HTTP 401** with `WWW-Authenticate: Bearer error="invalid_token", error_description="Sign in to Wicket to see your bookings.", scope="bookings", resource_metadata="<origin>/.well-known/oauth-protected-resource/api/mcp"` |
+| No token, `tools/call` of `book` without `customer_name` (missing, null or blank) | The same 401, "Sign in to Wicket to book as yourself, or call book again with customer_name." |
 | `Authorization: Bearer <valid access token>` | Served, with the tools acting for the token's customer (below). |
 | An unknown or expired token, on any request | 401 `invalid_token`, so the client refreshes it or signs in again. |
 
@@ -54,7 +54,7 @@ The `/.well-known` paths are rewrites in `next.config.ts` to routes under `app/a
 
 As the spec orders them:
 
-1. **Client ID Metadata Documents** (preferred). The `client_id` is an HTTPS URL with a path (e.g. Claude's or ChatGPT's published document). Front Desk fetches it (5-second timeout), checks that its `client_id` is its own URL and that it lists `redirect_uris`, and caches it in `oauth_clients` for an hour. A redirect URI the cached copy doesn't list triggers a fresh fetch. `client_name` is what `/signin` shows, next to the redirect URI's host.
+1. **Client ID Metadata Documents** (preferred). The `client_id` is an HTTPS URL with a path (e.g. Claude's or ChatGPT's published document). Wicket fetches it (5-second timeout), checks that its `client_id` is its own URL and that it lists `redirect_uris`, and caches it in `oauth_clients` for an hour. A redirect URI the cached copy doesn't list triggers a fresh fetch. `client_name` is what `/signin` shows, next to the redirect URI's host.
 2. **Dynamic client registration** (the fallback). `POST /api/oauth/register` with at least `redirect_uris` returns a `client_id` (`fd_client_…`). Every client is public: whatever `token_endpoint_auth_method` it asks for, the answer is `none`, and no secret is issued.
 
 Redirect URIs match exactly, except loopback `http` URIs (`localhost`, `127.0.0.1`, `[::1]`), which match on any port (RFC 8252; Claude Code and other native clients pick a port per sign-in). Claude's hosted callback is `https://claude.ai/api/mcp/auth_callback`; ChatGPT's is `https://chatgpt.com/connector_platform_oauth_redirect`. Both come from their metadata documents or registrations; nothing is configured here.

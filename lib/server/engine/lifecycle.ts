@@ -241,7 +241,7 @@ function notYourAction(booking: DecideBooking, type: LifecycleAction, actor: Lif
     return invalidAction(
       booking,
       type,
-      `Front Desk doesn't ${type === "cancel" ? "cancel bookings" : "mark no-shows"} on its own.`,
+      `Wicket doesn't ${type === "cancel" ? "cancel bookings" : "mark no-shows"} on its own.`,
       "Don't retry: only the shop or the person's agent can do that.",
     );
   }

@@ -34,5 +34,5 @@ export function ownerAlertText(alert: OwnerAlert): string {
 
 /** The owner's sign-in code text. */
 export function ownerCodeText(code: string, shopName: string): string {
-  return `${code} is your Front Desk code for ${shopName}. It works once, for 10 minutes.`;
+  return `${code} is your Wicket code for ${shopName}. It works once, for 10 minutes.`;
 }

@@ -50,7 +50,7 @@ import { bookArgsFor, customerFrom, registerCustomerTools } from "../identity/cu
 export const DEFAULT_SHOP_SLUG = "harts";
 
 export const SERVER_INSTRUCTIONS = [
-  "Front Desk lets you book appointments at small independent businesses.",
+  "Wicket lets you book appointments at small independent businesses.",
   "It currently serves one shop: Hart's Barbers, in the America/New_York time zone.",
   "The flow: list_services for service ids, get_policies for the shop's rules, get_availability for open start times,",
   "then book with one of those starts and the customer's name. If the person gave you limits (a price or deposit",
@@ -66,7 +66,7 @@ export const SERVER_INSTRUCTIONS = [
   "While the hold is on, get_booking returns the same link again, so you never need to book twice to get it.",
   "cancel works on a hold too. On a confirmed booking it follows the shop's cancellation policy (the deposit is",
   "released or kept depending on how close the start is), so tell the person the consequence before cancelling.",
-  "People can sign in to Front Desk (name and mobile number) from this connector: then book uses their name and number",
+  "People can sign in to Wicket (name and mobile number) from this connector: then book uses their name and number",
   "(leave customer_name out) and list_my_bookings lists their bookings with ids for get_booking and cancel.",
 ].join(" ");
 
@@ -195,7 +195,7 @@ const bookInputShape = {
     maxLength: MAX_CUSTOMER_NAME,
     description:
       `The name the booking is under, as the customer wants the shop to see it, e.g. "Maya" or "Maya Lopez". ` +
-      `1–${MAX_CUSTOMER_NAME} characters. Leave it out to book as the person signed in to Front Desk (their name ` +
+      `1–${MAX_CUSTOMER_NAME} characters. Leave it out to book as the person signed in to Wicket (their name ` +
       "and number); if they haven't signed in yet, they're asked to. Otherwise ask the user if you don't know it.",
   }),
   mandate: advertise({
@@ -233,7 +233,7 @@ const bookInputShape = {
     type: "string",
     description:
       'Optional: the person\'s mobile number with its country code, e.g. "+14015550123". Only if they gave it to you. ' +
-      "It's stored with the booking, and where the shop can text, Front Desk texts them the approval link itself " +
+      "It's stored with the booking, and where the shop can text, Wicket texts them the approval link itself " +
       "(the result's texted is then true: don't send the link again).",
   }),
 } satisfies Record<keyof BookInput, z.ZodType>; // same keys as the contract, no more, no fewer
@@ -328,7 +328,7 @@ const bookOutputSchema = z.object({
   texted: z
     .boolean()
     .describe(
-      "true when Front Desk texted the approval link to customer_phone: don't send it again. false: send " +
+      "true when Wicket texted the approval link to customer_phone: don't send it again. false: send " +
         "booking.approval.url to the person yourself.",
     ),
 });
@@ -465,7 +465,7 @@ export function bookText({ booking, texted, staffName, holdDisplay, depositsOn }
     const until = holdDisplay ?? displayInstant(booking.approval.expiresAt);
     lines.push(
       texted
-        ? `Hold placed until ${until}. Front Desk texted ${name} the approval link at ${booking.customer.phone}, so don't ` +
+        ? `Hold placed until ${until}. Wicket texted ${name} the approval link at ${booking.customer.phone}, so don't ` +
             `send it again (it's ${booking.approval.url} if they ask). Then call get_booking to check the status.`
         : `Hold placed until ${until}. Send ${name} this link to approve: ${booking.approval.url}. Then call get_booking ` +
             "to check the status.",
@@ -608,7 +608,7 @@ export function createFrontDeskMcpHandler(
 ): (request: Request) => Promise<Response> {
   const getDeps = typeof deps === "function" ? deps : () => deps;
   return createMcpHandler((server) => registerFrontDeskTools(server, getDeps, DEFAULT_SHOP_SLUG, agent), {
-    serverInfo: { name: "front-desk", version: "0.5.0" },
+    serverInfo: { name: "wicket", version: "0.5.0" },
     instructions: SERVER_INSTRUCTIONS,
   });
 }
@@ -735,10 +735,10 @@ export function registerFrontDeskTools(
         "(get_policies). start must be one of the starts get_availability just returned for the same service_id " +
         "(RFC 3339 with offset, e.g. 2026-11-14T14:30:00-05:00); any other time is refused. " +
         `customer_name is the name the booking is under (1–${MAX_CUSTOMER_NAME} characters); leave it out to book as ` +
-        "the person signed in to Front Desk. " +
+        "the person signed in to Wicket. " +
         "mandate (optional): the person's limits (priceCapCents, depositCapCents, window { from, to }); the server " +
         "refuses a booking outside them. " +
-        "customer_phone (optional): the person's mobile number (E.164); where the shop can text, Front Desk texts them " +
+        "customer_phone (optional): the person's mobile number (E.164); where the shop can text, Wicket texts them " +
         "the link and the result has texted: true, so don't send it again. " +
         "Call it once per booking: calling again for the same time gets slot_taken while the hold is on. " +
 

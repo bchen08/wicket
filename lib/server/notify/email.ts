@@ -12,7 +12,7 @@ export const RESEND_URL = "https://api.resend.com/emails";
  * only delivers to the email address of the Resend account itself.
  * TODO(ring-3): send from the shop's own domain.
  */
-export const ALERT_FROM = "Front Desk <onboarding@resend.dev>";
+export const ALERT_FROM = "Wicket <onboarding@resend.dev>";
 
 /** How long Resend gets to answer before the send counts as failed. The booking is committed either way. */
 export const SEND_TIMEOUT_MS = 8_000;
@@ -91,7 +91,7 @@ export async function sendAlertEmail(
       headers: {
         authorization: `Bearer ${options.apiKey}`,
         "content-type": "application/json",
-        "user-agent": "front-desk/1.0",
+        "user-agent": "wicket/1.0",
       },
       body: JSON.stringify({ from: ALERT_FROM, to: [to], subject: alertSubject(alert), text: alertText(alert) }),
       signal: AbortSignal.timeout(SEND_TIMEOUT_MS),

@@ -170,7 +170,7 @@ function fakeDeployment({ status = readyStatus(), route, doubleBook = false, own
       const reply = (result) => json({ jsonrpc: "2.0", id: msg.id, result });
       if (msg.method === "initialize") {
         // Like the real server: legacy requests are answered as one SSE event.
-        const data = JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { protocolVersion: "2025-06-18", serverInfo: { name: "front-desk", version: "0.5.0" } } });
+        const data = JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { protocolVersion: "2025-06-18", serverInfo: { name: "wicket", version: "0.5.0" } } });
         return new Response(`event: message\ndata: ${data}\n\n`, { status: 200, headers: { "content-type": "text/event-stream" } });
       }
       if (msg.method === "tools/list") {

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { shop } = await params;
   const data = await loadBookingPage(shop);
   return {
-    title: `Book ${data.shop.name} — Front Desk`,
+    title: `Book ${data.shop.name} — Wicket`,
     description: `Choose a service and an available time at ${data.shop.name}. Nothing is booked until you approve.`,
     alternates: {
       types: { "text/markdown": agentLinks(data.bookUrl, shop).instructions },

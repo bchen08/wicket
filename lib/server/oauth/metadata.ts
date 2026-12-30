@@ -33,7 +33,7 @@ export function protectedResourceMetadata(baseUrl: string): ProtectedResourceMet
     authorization_servers: [baseUrl],
     scopes_supported: [SCOPE],
     bearer_methods_supported: ["header"],
-    resource_name: "Front Desk",
+    resource_name: "Wicket",
   };
 }
 
